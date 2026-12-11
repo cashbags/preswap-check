@@ -1,0 +1,417 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PreSwap Check — Check before you swap</title>
+<meta name="description" content="PreSwap Check: paste any Solana token before you swap and get a plain-language safety verdict from live CoinGecko onchain data. No wallet connect, no sign-up.">
+<style>
+@font-face{font-family:'Bricolage Grotesque';src:url('assets/fonts/BricolageGrotesque-Regular.ttf') format('truetype');font-weight:400;font-display:swap}
+@font-face{font-family:'Bricolage Grotesque';src:url('assets/fonts/BricolageGrotesque-Medium.ttf') format('truetype');font-weight:500;font-display:swap}
+@font-face{font-family:'Bricolage Grotesque';src:url('assets/fonts/BricolageGrotesque-SemiBold.ttf') format('truetype');font-weight:600;font-display:swap}
+@font-face{font-family:'Bricolage Grotesque';src:url('assets/fonts/BricolageGrotesque-Bold.ttf') format('truetype');font-weight:700;font-display:swap}
+@font-face{font-family:'Bricolage Grotesque';src:url('assets/fonts/BricolageGrotesque-ExtraBold.ttf') format('truetype');font-weight:800;font-display:swap}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:'Bricolage Grotesque',Inter,system-ui,-apple-system,sans-serif;background:#08070D;color:#EEF1F7;overflow-x:hidden}
+body::before,body::after{content:"";position:fixed;border-radius:50%;filter:blur(110px);opacity:.5;pointer-events:none;z-index:0}
+body::before{width:560px;height:560px;background:#9945FF;top:-240px;left:-160px}
+body::after{width:520px;height:520px;background:#14F195;bottom:-280px;right:-180px;opacity:.28}
+.wrap{position:relative;z-index:1;max-width:1080px;margin:auto;padding:0 18px 40px}
+.grad{background:linear-gradient(92deg,#9945FF,#14F195);-webkit-background-clip:text;background-clip:text;color:transparent}
+nav{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:20px 0}
+.brand{display:flex;gap:12px;align-items:center;white-space:nowrap;font-weight:900;font-size:21px;letter-spacing:-.02em}
+.ring{width:42px;height:42px;flex:none;filter:drop-shadow(0 0 14px rgba(153,69,255,.55))}
+.logo-ic{width:1.14em;height:1.14em;display:inline-block;vertical-align:-.26em;flex:none}
+.pill{display:inline-block;white-space:nowrap;border:1px solid #262237;background:rgba(18,16,27,.72);backdrop-filter:blur(10px);border-radius:99px;padding:8px 14px;font-size:12px;color:#c9cede}
+.pill b{color:#14F195}
+.hero{text-align:center;padding:30px 0 8px;animation:rise .7s cubic-bezier(.2,.8,.2,1) both}
+.hero h1{font-size:clamp(40px,7vw,68px);line-height:1.02;letter-spacing:-.035em;margin:16px 0 12px;font-weight:900}
+.hero p{color:#a7aec2;font-size:clamp(15px,2.4vw,18px);max-width:640px;margin:0 auto;line-height:1.55}
+.live-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#14F195;box-shadow:0 0 0 0 rgba(20,241,149,.6);animation:pulse 1.8s infinite;vertical-align:1px;margin-right:7px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;max-width:680px;margin:22px auto 26px}
+.stat{background:rgba(18,16,27,.78);border:1px solid #262237;border-radius:16px;padding:14px 10px;min-width:0;min-height:78px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;backdrop-filter:blur(10px)}
+.stat b{font-size:20px;display:block;line-height:1.1;white-space:nowrap}
+.stat span{display:block;margin-top:5px;font-size:10.5px;line-height:1.3;color:#8791A6;text-transform:uppercase;letter-spacing:.06em}
+main{display:grid;grid-template-columns:1fr 300px;gap:16px;align-items:start}
+.card{background:linear-gradient(180deg,rgba(26,23,41,.92),rgba(18,16,27,.94));border:1px solid #2b2742;border-radius:24px;padding:18px;box-shadow:0 24px 60px rgba(0,0,0,.45);backdrop-filter:blur(12px);animation:rise .7s .08s cubic-bezier(.2,.8,.2,1) both}
+.card h2,.card h3{margin:2px 0 6px;font-size:17px;display:flex;align-items:center;gap:8px}
+.stack{display:grid;gap:16px;min-width:0}
+form{display:flex;gap:10px}
+input{font:inherit;flex:1;min-width:0;background:rgba(8,7,13,.75);color:#EEF1F7;border:1px solid #2b2742;border-radius:16px;padding:15px 16px;font-size:15px;outline:none;transition:.22s}
+input:focus{border-color:#9945FF;box-shadow:0 0 0 3px rgba(153,69,255,.25)}
+button{font:inherit}
+button.cta{background:linear-gradient(92deg,#9945FF,#14F195);color:#08070D;border:0;border-radius:16px;padding:14px 20px;font-weight:850;font-size:15px;cursor:pointer;transition:.22s;white-space:nowrap}
+button.cta:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(20,241,149,.3)}
+button.cta:disabled{opacity:.55;transform:none;cursor:wait}
+button.ghost{background:rgba(8,7,13,.6);color:#EEF1F7;border:1px solid #2b2742;border-radius:14px;padding:11px 16px;font-weight:800;font-size:14px;cursor:pointer;transition:.22s}
+button.ghost:hover{border-color:#9945FF;transform:translateY(-1px)}
+.chips{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
+.chip{display:flex;align-items:center;justify-content:center;gap:7px;background:rgba(8,7,13,.6);color:#EEF1F7;border:1px solid #2b2742;border-radius:99px;padding:7px 6px;font-weight:750;font-size:13.5px;cursor:pointer;transition:.22s;min-width:0}
+.chip img{width:24px;height:24px;border-radius:50%;object-fit:cover}
+.chip:hover{border-color:#9945FF;transform:translateY(-2px);box-shadow:0 8px 22px rgba(153,69,255,.35)}
+#result{margin-top:16px}
+.empty{border:1px dashed #2b2742;border-radius:18px;padding:22px 16px;text-align:center;color:#8791A6;font-size:14px;line-height:1.55}
+.verdict-card{background:rgba(8,7,13,.55);border:1px solid #262237;border-radius:20px;padding:16px;animation:pop .38s cubic-bezier(.2,.8,.2,1) both}
+.memo-head{display:flex;gap:16px;align-items:center}
+.token-logo{width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid #2b2742;background:#1a1729;flex:none}
+.token-name{font-size:19px;font-weight:850;letter-spacing:-.01em}
+.token-sub{color:#8791A6;font-size:12.5px;margin-top:2px;word-break:break-all}
+.gauge{margin-left:auto;flex:none;text-align:center;position:relative;width:84px}
+.gauge svg{display:block}
+.gauge .track{stroke:#262237}.gauge .arc{transition:stroke-dasharray 1s cubic-bezier(.2,.8,.2,1)}
+.gauge-num{position:absolute;top:42px;left:0;right:0;transform:translateY(-50%);font-size:23px;font-weight:900;line-height:1}
+.gauge-lab{font-size:10px;color:#8791A6;text-transform:uppercase;letter-spacing:.09em;margin-top:6px}
+.verdict{display:inline-block;margin-top:12px;padding:5px 12px;border-radius:99px;font-size:12px;font-weight:800}
+.v-ok{background:rgba(20,241,149,.14);color:#14F195;border:1px solid rgba(20,241,149,.4)}
+.v-warn{background:rgba(255,194,75,.13);color:#FFC24B;border:1px solid rgba(255,194,75,.4)}
+.v-risk{background:rgba(255,92,122,.13);color:#FF5C7A;border:1px solid rgba(255,92,122,.45)}
+.plain{margin-top:12px;font-size:14.5px;line-height:1.55;color:#c9cede}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}
+.kpi{background:rgba(18,16,27,.85);border:1px solid #262237;border-radius:14px;padding:10px 12px;min-width:0}
+.kpi span{display:block;font-size:10.5px;color:#8791A6;text-transform:uppercase;letter-spacing:.07em}
+.kpi b{font-size:15.5px;white-space:nowrap}
+.row{display:grid;grid-template-columns:104px 1fr 38px;gap:10px;align-items:center;margin:9px 0;font-size:13px;color:#c9cede}
+.bar{height:8px;background:#262237;border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#9945FF,#14F195);transition:width 1s cubic-bezier(.2,.8,.2,1)}
+.bar i.warn{background:linear-gradient(90deg,#FFC24B,#ff9d5c)}.bar i.risk{background:linear-gradient(90deg,#FF5C7A,#ff8a5c)}
+.flags{margin:12px 0 0;padding:0;list-style:none}
+.flags li{padding:9px 12px;border-radius:12px;margin-top:7px;font-size:13.5px;line-height:1.45;background:rgba(255,92,122,.08);border:1px solid rgba(255,92,122,.25)}
+.flags li.ok{background:rgba(20,241,149,.08);border-color:rgba(20,241,149,.3)}
+.src{margin-top:12px;font-size:12px;line-height:1.6;color:#8791A6}.src a{color:#b7a6ff;text-decoration:none}.src a:hover{text-decoration:underline}
+.verdict-actions{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.guide{margin:16px auto 0;animation:rise .7s .04s cubic-bezier(.2,.8,.2,1) both}
+.guide-head{display:flex;align-items:center;justify-content:center;gap:8px;text-align:center;margin-bottom:10px;flex-wrap:wrap}
+.guide-head b{font-size:16px}.guide-head span{color:#8791A6;font-size:12.5px}
+.guide-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.guide-item{display:flex;flex-direction:column;align-items:flex-start;gap:5px;text-align:left;background:rgba(18,16,27,.78);border:1px solid #262237;border-radius:16px;padding:13px;min-height:104px;cursor:pointer;transition:.22s;backdrop-filter:blur(10px);color:#EEF1F7}
+.guide-item:hover{border-color:#9945FF;transform:translateY(-2px);box-shadow:0 10px 24px rgba(153,69,255,.28)}
+.guide-item .step{font-size:11px;font-weight:900;letter-spacing:.08em;text-transform:uppercase}
+.guide-item b{font-size:14.5px;line-height:1.25}
+.guide-item small{font-size:11.5px;line-height:1.4;color:#8791A6}
+.guide-item code{font:inherit;font-weight:800;font-size:12.5px}
+.cmp-form{display:grid;grid-template-columns:1fr auto 1fr auto;gap:10px;align-items:center}
+.vs{font-weight:900;color:#8791A6}
+#cmpResult{margin-top:14px}
+.cmp-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cmp-card{background:rgba(8,7,13,.55);border:1px solid #262237;border-radius:18px;padding:14px 12px;text-align:center;min-width:0;display:grid;grid-template-rows:44px 22px 18px auto 30px 1fr;align-items:start}
+.cmp-card.win{border-color:rgba(20,241,149,.55);box-shadow:0 0 0 1px rgba(20,241,149,.25),0 10px 26px rgba(20,241,149,.12)}
+.cmp-card .token-logo{width:44px;height:44px;margin:0 auto}
+.cmp-card .token-name{font-size:16px;line-height:22px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cmp-card .token-sub{font-size:11.5px;line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cmp-card .verdict{justify-self:center;align-self:center;white-space:nowrap}
+.cmp-card .gauge{margin:10px auto 0}
+.cmp-rows{margin-top:12px;text-align:left;display:grid;grid-template-rows:repeat(4,minmax(38px,auto));align-self:start;width:100%}
+.cmp-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 2px;border-top:1px solid #262237;font-size:12.5px;line-height:1.25;min-height:38px}
+.cmp-row span{color:#8791A6}.cmp-row b{text-align:right;white-space:nowrap}
+.cmp-row b.better{color:#14F195}
+.cmp-verdict{margin-top:12px;padding:12px 14px;border-radius:14px;background:rgba(153,69,255,.10);border:1px solid rgba(153,69,255,.35);font-size:14px;line-height:1.55}
+.watch{border-top:1px solid #262237;padding:11px 0;display:flex;gap:10px;align-items:center}
+.watch img{width:32px;height:32px;border-radius:50%;object-fit:cover}
+.watch .sc{margin-left:auto;font-weight:900;text-align:right}
+.watch .rm{background:none;border:0;color:#8791A6;cursor:pointer;font-size:16px;padding:4px}
+.alerts{margin-top:10px;font-size:13px;line-height:1.55}
+.alerts div{padding:9px 12px;border-radius:12px;margin-top:7px;background:rgba(255,194,75,.09);border:1px solid rgba(255,194,75,.3)}
+.alerts div.ok{background:rgba(20,241,149,.08);border-color:rgba(20,241,149,.3)}
+.typing{display:inline-flex;gap:5px;padding:4px 2px;vertical-align:middle}
+.typing i{width:7px;height:7px;border-radius:50%;background:linear-gradient(92deg,#9945FF,#14F195);animation:bounce 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+small{color:#8791A6}.fine{margin-top:12px;font-size:12px;line-height:1.55;color:#8791A6;text-align:justify;text-justify:inter-word;hyphens:auto;-webkit-hyphens:auto;text-wrap:pretty;overflow-wrap:break-word}
+footer{text-align:center;color:#5f6880;font-size:12px;padding:26px 0 4px}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(20,241,149,.55)}70%{box-shadow:0 0 0 9px rgba(20,241,149,0)}100%{box-shadow:0 0 0 0 rgba(20,241,149,0)}}
+@keyframes bounce{0%,100%{transform:translateY(0);opacity:.5}50%{transform:translateY(-5px);opacity:1}}
+@media(max-width:820px){main{grid-template-columns:1fr}}
+@media(max-width:560px){
+ nav{padding:16px 0 4px;gap:10px;flex-direction:column;align-items:center}
+ .brand{font-size:19px;gap:9px}.ring{width:36px;height:36px}nav .pill{font-size:11.5px;padding:7px 13px}
+ .hide-sm{display:none}.wrap{padding:0 14px 36px}
+ .hero{padding-top:22px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stat{min-height:74px;padding:12px 8px}
+ .kpis{grid-template-columns:repeat(2,1fr)}
+ .chip{font-size:12.5px;gap:5px;padding:6px 2px}.chips .chip img{width:21px;height:21px}
+ .guide-grid{grid-template-columns:1fr}.guide-item{min-height:0}
+ .cmp-form{grid-template-columns:1fr auto 1fr}.cmp-form .cta{grid-column:1/-1}
+ .cmp-grid{gap:8px}
+ form{gap:8px}button.cta{padding:14px 16px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<div class="wrap">
+<nav>
+  <div class="brand">
+    <svg class="ring" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9945FF"/><stop offset="1" stop-color="#14F195"/></linearGradient></defs><circle cx="50" cy="50" r="42" fill="none" stroke="url(#lg)" stroke-width="9" stroke-linecap="round" stroke-dasharray="256 8" transform="rotate(-38 50 50)"/><path d="M50 28l18 7v15c0 12-8 19-18 24-10-5-18-12-18-24V35z" fill="none" stroke="#EEF1F7" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span>PreSwap <span class="grad">Check</span></span>
+  </div>
+  <div class="pill"><span class="live-dot"></span><b>CoinGecko</b> Onchain · <span class="grad" style="font-weight:700">Solana</span></div>
+</nav>
+
+<section class="hero">
+  <div class="pill"><span class="grad" style="font-weight:700">Your Consumer App Track</span></div>
+  <h1>Simulate the swap<br><span class="grad">before you sign.</span></h1>
+  <p>Enter how much SOL you plan to swap into any token. See what you would receive, the price impact, your minimum after slippage, and the risks — from live CoinGecko onchain data. No wallet connect, nothing to sign.</p>
+  <div class="stats">
+    <div class="stat"><b class="grad">0–100</b><span>Safety score</span></div>
+    <div class="stat"><b class="grad">5 Sec</b><span>To a verdict</span></div>
+    <div class="stat"><b class="grad">SOL → Token</b><span>Swap simulator</span></div>
+    <div class="stat"><b class="grad">0</b><span>Keys in frontend</span></div>
+  </div>
+</section>
+
+<main>
+<div class="stack">
+<section class="card" id="checker">
+  <h2>Check a Token</h2>
+  <p style="margin:0 0 14px"><small>Paste a mint address, or type any ticker or token name — for example GTA6, BONK or Seeker.</small></p>
+  <form id="f"><input id="q" placeholder="Paste a mint, ticker or name — try GTA6" autocomplete="off" aria-label="Token mint, ticker or name"><button class="cta" id="checkBtn">Check</button></form>
+  <div class="chips" id="chips"></div>
+  <div id="result" aria-live="polite"><div class="empty">Your verdict will appear here.<br>Tap a token above, or paste one a friend sent you.</div></div>
+  <p class="fine">Every number is fetched live when you tap Check and can be traced to its source. If CoinGecko is unreachable from your browser, price/<wbr>liquidity fall back to DexScreener /<wbr> Jupiter and the verdict says so — never mock data labelled live. Not financial advice.</p>
+</section>
+
+<section class="guide" aria-label="How it works">
+  <div class="guide-head"><b>How it works</b><span>Three steps, tap one to try it</span></div>
+  <div class="guide-grid">
+    <button class="guide-item" data-guide="paste"><span class="step grad">Step 1</span><b>Paste the token</b><small>A mint address, ticker or name. <code class="grad">Paste a mint</code></small></button>
+    <button class="guide-item" data-guide="Check GTA6"><span class="step grad">Step 2</span><b>Read the verdict</b><small>Score, red flags in plain words. <code class="grad">Check GTA6</code></small></button>
+    <button class="guide-item" data-guide="simulate"><span class="step grad">Step 3</span><b>Simulate your SOL</b><small>Amount in, tokens out, slippage. <code class="grad">Simulate 1 SOL</code></small></button>
+  </div>
+</section>
+
+<section class="card" id="simulator">
+  <h2>Swap Simulator</h2>
+  <p style="margin:0 0 14px"><small>Check a token above first, then enter your SOL amount. This is an estimate from live pool data, not a quote and not a transaction.</small></p>
+  <form class="cmp-form" id="simForm">
+    <input id="simSol" type="number" min="0" step="any" value="1" aria-label="SOL amount">
+    <span class="vs">SOL →</span>
+    <input id="simSlip" type="number" min="0" max="50" step="any" value="1" aria-label="Slippage percent">
+    <button class="cta" id="simBtn">Simulate</button>
+  </form>
+  <p style="margin:8px 0 0"><small>Second box is your slippage tolerance in %. Default 1%.</small></p>
+  <div id="simResult" aria-live="polite"><div class="empty" style="margin-top:14px">Check GTA6 or BONK above, then tap Simulate to see tokens received, price impact and minimum received.</div></div>
+</section>
+</div>
+
+<aside class="card">
+  <h3><svg class="logo-ic" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="lg-watch" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9945FF"/><stop offset="1" stop-color="#14F195"/></linearGradient></defs><circle cx="50" cy="50" r="42" fill="none" stroke="url(#lg-watch)" stroke-width="9" stroke-linecap="round" stroke-dasharray="256 8" transform="rotate(-38 50 50)"/><path d="M50 28l18 7v15c0 12-8 19-18 24-10-5-18-12-18-24V35z" fill="none" stroke="#EEF1F7" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Watchlist Monitor</h3>
+  <small>Add a token from its verdict and it stays here, saved in this browser. Re-checks flag liquidity drops &gt;30%, authority changes and score moves ≥10 — before your next swap, not after.</small>
+  <div id="watch"></div>
+  <div class="alerts" id="alerts" aria-live="polite"></div>
+  <button class="cta" id="recheck" style="margin-top:14px;width:100%">Re-check all</button>
+  <p class="fine">Data by CoinGecko · GeckoTerminal onchain API. Verify links on every verdict.</p>
+</aside>
+</main>
+<footer>PreSwap Check · Built for Superteam Earn × CoinGecko Long Tail · Data by CoinGecko · Not financial advice</footer>
+</div>
+
+<script type="module">
+// Cache-bust: Pages serves max-age=600; a stale cached agent.mjs missing new
+// exports kills the whole module. Bump ?v= on every agent.mjs change.
+import { resolveInputLive, fetchReport, diffWatch, fmtUsd, compareVerdict } from './src/agent.mjs?v=20261211p';
+const result=document.querySelector('#result'), cmpResult=document.querySelector('#cmpResult');
+const watchEl=document.querySelector('#watch'), alertsEl=document.querySelector('#alerts');
+const checkBtn=document.querySelector('#checkBtn'), compareBtn=document.querySelector('#compareBtn');
+const LOGOS={
+ SOL:'https://coin-images.coingecko.com/coins/images/21629/large/solana.jpg?1696520989',
+ BONK:'https://coin-images.coingecko.com/coins/images/28600/large/bonk.jpg?1696527587',
+ SKR:'https://coin-images.coingecko.com/coins/images/70974/large/seeker-logo.jpg?1764922774',
+ WIF:'https://coin-images.coingecko.com/coins/images/33566/large/dogwifhat.jpg?1702499428',
+ USDC:'https://coin-images.coingecko.com/coins/images/6319/large/USDC.png?1769615602',
+ JUP:'https://coin-images.coingecko.com/coins/images/34188/large/jup.png?1704266489',
+ GTA6:'https://assets.geckoterminal.com/mz4ps4bzg8efu1797lo5690awsb9',
+ MET:'https://coin-images.coingecko.com/coins/images/69110/large/meteora.png?1757517561'};
+let watch=[]; try{watch=JSON.parse(localStorage.getItem('preswap-check-watch')||'[]')}catch{}
+let lastReport=null, logoSeq=0, gaugeSeq=0;
+const logoIcon=()=>{const id='lgic'+(++logoSeq);return `<svg class="logo-ic" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9945FF"/><stop offset="1" stop-color="#14F195"/></linearGradient></defs><circle cx="50" cy="50" r="42" fill="none" stroke="url(#${id})" stroke-width="9" stroke-linecap="round" stroke-dasharray="256 8" transform="rotate(-38 50 50)"/><path d="M50 28l18 7v15c0 12-8 19-18 24-10-5-18-12-18-24V35z" fill="none" stroke="#EEF1F7" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+document.querySelector('#chips').innerHTML=['SOL','BONK','SKR','WIF','USDC','JUP','GTA6','MET'].map(s=>
+ `<button type="button" class="chip" data-q="${s}"><img src="${LOGOS[s]}" alt="" loading="lazy" onerror="this.remove()">${s}</button>`).join('');
+const saveWatch=()=>{try{localStorage.setItem('preswap-check-watch',JSON.stringify(watch))}catch{}};
+function renderWatch(){
+ watchEl.innerHTML=watch.length?watch.map(w=>`<div class="watch">${w.imageUrl?`<img src="${esc(w.imageUrl)}" alt="" onerror="this.remove()">`:''}<div><b>${esc(w.symbol)}</b><br><small>${fmtUsd(w.liquidityUsd)} liquidity · ${new Date(w.checkedAt).toLocaleTimeString()}</small></div><div class="sc">${w.score}<small>/100</small></div><button class="rm" data-remove="${esc(w.address)}" aria-label="Remove ${esc(w.symbol)}">×</button></div>`).join('')
+ :'<p><small>Nothing watched yet. Check a token, then tap “Add to Watchlist”.</small></p>';
+ watchEl.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{watch=watch.filter(w=>w.address!==b.dataset.remove);saveWatch();renderWatch();});
+}
+renderWatch();
+// Gauge geometry (r=34, stroke=8, pathLength=100 so 1 unit = 1% of circle).
+// Round linecaps extend half the stroke width past each dash end, adding
+// CAP_PCT of visible arc; subtract it so the rendered arc (caps included)
+// is exactly score% and the remaining gap is exactly (100-score)%,
+// centred at the top.
+const CAP_PCT=8/(2*Math.PI*34)*100; // 3.7448
+function gaugeArc(score){
+ const s=Math.max(0,Math.min(100,Number(score)||0));
+ if(s<=CAP_PCT)return{dash:s,cap:'butt',rot:-90+(100-s)*1.8};
+ return{dash:s-CAP_PCT,cap:'round',rot:-90+(100-s)*1.8+CAP_PCT*1.8};
+}
+function gaugeHtml(r){
+ const g=gaugeArc(r.score), gid='gg'+(++gaugeSeq);
+ return `<div class="gauge"><svg width="84" height="84" viewBox="0 0 84 84"><defs><linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9945FF"/><stop offset="1" stop-color="#14F195"/></linearGradient></defs>
+ <circle class="track" cx="42" cy="42" r="34" fill="none" stroke-width="8"/>
+ <circle class="arc" cx="42" cy="42" r="34" fill="none" stroke="url(#${gid})" stroke-width="8" stroke-linecap="${g.cap}" pathLength="100" stroke-dasharray="0 100" transform="rotate(${g.rot} 42 42)" data-dash="${g.dash}"/></svg>
+ <div class="gauge-num">${r.score}</div><div class="gauge-lab">/ 100 score</div></div>`;
+}
+const plainLine=r=>r.verdict==='Looks Good'
+ ?'Nothing in the onchain checks stands out as a trap. Still only swap what you can afford to lose.'
+ :r.verdict==='Caution'
+ ?'Some checks need a second look before you swap. Read the flags below and verify the mint.'
+ :'Serious red flags below. Think twice — swapping in may mean you cannot get back out.';
+function verdictCard(r){
+ const vcls=r.score>=75?'v-ok':r.score>=45?'v-warn':'v-risk';
+ const bars=r.breakdown.map(b=>`<div class="row"><span>${esc(b.label)}</span><span class="bar"><i class="${b.status==='ok'?'':b.status}" data-w="${b.factorScore}"></i></span><span>${b.factorScore}</span></div>`).join('');
+ const flags=r.flags.length?r.flags.map(f=>`<li>⚠ ${esc(f)}</li>`).join(''):'<li class="ok">✓ No red flags from CoinGecko security, liquidity, holder or pool-age checks.</li>';
+ const price=r.priceUsd==null?'n/a':'$'+r.priceUsd.toPrecision(4);
+ const age=r.poolAgeHours==null?'n/a':r.poolAgeHours<48?r.poolAgeHours.toFixed(1)+'h':Math.round(r.poolAgeHours/24)+'d';
+ const watching=watch.some(w=>w.address===r.address);
+ return `<div class="verdict-card"><div class="memo-head">
+   ${r.imageUrl?`<img class="token-logo" src="${esc(r.imageUrl)}" alt="" onerror="this.outerHTML='<span class=token-logo></span>'">`:'<span class="token-logo"></span>'}
+   <div><div class="token-name">${esc(r.name)} <span class="grad">${esc(r.symbol)}</span></div>
+   <div class="token-sub">${esc(r.address.slice(0,6))}…${esc(r.address.slice(-6))} <span class="hide-sm"> · Solana mainnet</span></div>
+   <span class="verdict ${vcls}">${esc(r.verdict)}</span></div>
+   ${gaugeHtml(r)}</div>
+  <p class="plain">${plainLine(r)}</p>
+  <div class="kpis">
+   <div class="kpi"><span>Price</span><b>${price}</b></div>
+   <div class="kpi"><span>Liquidity</span><b>${fmtUsd(r.liquidityUsd)}</b></div>
+   <div class="kpi"><span>24h volume</span><b>${fmtUsd(r.volume24hUsd)}</b></div>
+   <div class="kpi"><span>Pool age</span><b>${age}</b></div>
+   <div class="kpi"><span>Mint authority</span><b>${r.mintAuthority==null?'n/a':r.mintAuthority?'⚠ ACTIVE':'Revoked'}</b></div>
+   <div class="kpi"><span>Freeze</span><b>${r.freezeAuthority==null?'n/a':r.freezeAuthority?'⚠ ACTIVE':'Revoked'}</b></div>
+   <div class="kpi"><span>Top-10 holders</span><b>${r.top10HolderPct==null?'n/a':r.top10HolderPct.toFixed(1)+'%'}</b></div>
+   <div class="kpi"><span>Live source</span><b>${esc(r.liveSource)}</b></div>
+  </div>${bars}<ul class="flags">${flags}</ul>
+  <div class="verdict-actions"><button type="button" class="ghost" id="addWatch">${watching?'Watching ✓':'Add to Watchlist'}</button></div>
+  <div class="src">Source: ${esc(r.liveSource)} onchain data · Data by CoinGecko · Not financial advice<br>
+  <a target="_blank" rel="noopener" href="https://www.geckoterminal.com/solana/tokens/${esc(r.address)}">Verify on GeckoTerminal (CoinGecko)</a> ·
+  <a target="_blank" rel="noopener" href="https://solscan.io/token/${esc(r.address)}">Solscan</a></div></div>`;
+}
+function compareCard(r,other){
+ const vcls=r.score>=75?'v-ok':r.score>=45?'v-warn':'v-risk';
+ const auth=v=>v==null?'n/a':v?'⚠ ACTIVE':'Revoked';
+ const row=(label,val,better)=>`<div class="cmp-row"><span>${label}</span><b class="${better?'better':''}">${val}</b></div>`;
+ return `<div class="cmp-card${r.score>other.score?' win':''}">
+  ${r.imageUrl?`<img class="token-logo" src="${esc(r.imageUrl)}" alt="" onerror="this.outerHTML='<span class=token-logo></span>'">`:'<span class="token-logo"></span>'}
+  <div class="token-name">${esc(r.name)}</div>
+  <div class="token-sub"><span class="grad" style="font-weight:800">${esc(r.symbol)}</span> · ${esc(r.address.slice(0,4))}…${esc(r.address.slice(-4))}</div>
+  ${gaugeHtml(r)}
+  <span class="verdict ${vcls}">${esc(r.verdict)}</span>
+  <div class="cmp-rows">
+  ${row('Liquidity',fmtUsd(r.liquidityUsd),r.liquidityUsd!=null&&other.liquidityUsd!=null&&r.liquidityUsd>other.liquidityUsd)}
+  ${row('Top-10 holders',r.top10HolderPct==null?'n/a':r.top10HolderPct.toFixed(1)+'%',r.top10HolderPct!=null&&other.top10HolderPct!=null&&r.top10HolderPct<other.top10HolderPct)}
+  ${row('Mint authority',auth(r.mintAuthority),r.mintAuthority===false&&other.mintAuthority!==false)}
+  ${row('Freeze',auth(r.freezeAuthority),r.freezeAuthority===false&&other.freezeAuthority!==false)}
+  </div></div>`;
+}
+function animateCard(el){
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{
+  el.querySelectorAll('.bar i').forEach(i=>i.style.width=i.dataset.w+'%');
+  el.querySelectorAll('.arc').forEach(arc=>{const d=Number(arc.dataset.dash);arc.style.strokeDasharray=d+' '+(100-d);});
+ }));
+}
+const loading=(el,msg)=>{el.innerHTML=`<div class="empty"><span class="typing"><i></i><i></i><i></i></span> ${esc(msg)}</div>`};
+async function check(text){
+ const wantWatch=/^watch\b/i.test(text.trim());
+ loading(result,'Searching CoinGecko Solana pools…');
+ checkBtn.disabled=true;
+ try{
+  const resolved=await resolveInputLive(text);
+  if(!resolved){result.innerHTML='<div class="empty">No Solana token found for that ticker or name on CoinGecko. Try another spelling, or paste the mint address.</div>';return}
+  loading(result,'Fetching live CoinGecko onchain data…');
+  const r=await fetchReport(resolved.address);
+  lastReport=r;
+  const note=resolved.source==='CoinGecko search'
+   ?`<div class="src" style="margin:0 0 10px">Matched via CoinGecko search: <b>${esc(r.name)} (${esc(r.symbol)})</b>${resolved.exactSymbolAlternatives?` — ${resolved.exactSymbolAlternatives} other mint${resolved.exactSymbolAlternatives>1?'s':''} share this ticker, deepest pool picked, verify the mint below`:''}.</div>`:'';
+  result.innerHTML=note+verdictCard(r); animateCard(result);
+  document.querySelector('#addWatch').onclick=()=>addToWatch(r);
+  if(wantWatch)addToWatch(r);
+ }catch(e){result.innerHTML='<div class="empty">⚠ '+esc(e.message)+'</div>'}
+ finally{checkBtn.disabled=false}
+}
+function addToWatch(r){
+ const prev=watch.find(w=>w.address===r.address);
+ watch=[r,...watch.filter(w=>w.address!==r.address)];
+ saveWatch(); renderWatch();
+ const btn=document.querySelector('#addWatch'); if(btn)btn.textContent='Watching ✓';
+ alertsEl.innerHTML=`<div class="ok">${logoIcon()} Watching <b>${esc(r.symbol)}</b> at ${r.score}/100.${prev?' '+esc(diffWatch(prev,r).join('; ')||'No material change since last check.'):''}</div>`;
+}
+async function compare(aText,bText){
+ loading(cmpResult,'Fetching live CoinGecko data…');
+ compareBtn.disabled=true;
+ try{
+  const reports=[];
+  for(const q of [aText,bText]){
+   const res=await resolveInputLive(q);
+   if(!res)throw new Error('No Solana token found for “'+q+'” on CoinGecko.');
+   reports.push(await fetchReport(res.address));
+  }
+  const [a,b]=reports;
+  cmpResult.innerHTML=`<div class="cmp-grid">${compareCard(a,b)}${compareCard(b,a)}</div>
+   <div class="cmp-verdict">${logoIcon()} <b>Verdict:</b> ${esc(compareVerdict(a,b))}</div>
+   <div class="src">Source: ${esc(a.liveSource)} + ${esc(b.liveSource)} onchain data · Data by CoinGecko · Not financial advice<br>
+   <a target="_blank" rel="noopener" href="https://www.geckoterminal.com/solana/tokens/${esc(a.address)}">Verify ${esc(a.symbol)}</a> ·
+   <a target="_blank" rel="noopener" href="https://www.geckoterminal.com/solana/tokens/${esc(b.address)}">Verify ${esc(b.symbol)}</a> (GeckoTerminal / CoinGecko)</div>`;
+  animateCard(cmpResult);
+ }catch(e){cmpResult.innerHTML='<div class="empty">⚠ '+esc(e.message)+'</div>'}
+ finally{compareBtn.disabled=false}
+}
+document.querySelector('#f').onsubmit=e=>{e.preventDefault();const v=document.querySelector('#q').value.trim();if(v)check(v)};
+document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{document.querySelector('#q').value=b.dataset.q;check(b.dataset.q)});
+let solPriceUsd=null;
+async function simulate(){
+ const el=document.querySelector('#simResult'), btn=document.querySelector('#simBtn');
+ if(!lastReport){el.innerHTML='<div class="empty" style="margin-top:14px">Check a token first, then simulate your swap into it.</div>';document.querySelector('#checker').scrollIntoView({behavior:'smooth',block:'center'});return}
+ const solAmt=Number(document.querySelector('#simSol').value), slip=Number(document.querySelector('#simSlip').value);
+ if(!(solAmt>0)||!(slip>=0)){el.innerHTML='<div class="empty" style="margin-top:14px">Enter a SOL amount above 0 and a slippage of 0% or more.</div>';return}
+ btn.disabled=true; loading(el,'Simulating with live CoinGecko prices…');
+ try{
+  if(!solPriceUsd){const sol=await fetchReport('So11111111111111111111111111111111111111112');solPriceUsd=sol.priceUsd}
+  const r=lastReport, usdIn=solAmt*solPriceUsd;
+  if(!r.priceUsd)throw new Error('No live price for '+r.symbol+' right now, try Check again.');
+  const gross=usdIn/r.priceUsd;
+  const liq=r.liquidityUsd||0;
+  const impact=liq>0?usdIn/(liq+usdIn)*100:100;
+  const est=gross*(1-impact/100);
+  const minRecv=est*(1-slip/100);
+  const fmt=n=>n>=1000?n.toLocaleString('en-US',{maximumFractionDigits:2}):n.toPrecision(4);
+  const risk=impact>=10||r.score<45?'High':impact>=3||r.score<75?'Medium':'Low';
+  const rcls=risk==='Low'?'v-ok':risk==='Medium'?'v-warn':'v-risk';
+  const warns=[];
+  if(impact>=3)warns.push('Price impact '+impact.toFixed(2)+'% — your size moves this pool. Consider splitting the swap.');
+  if(liq>0&&usdIn>liq*0.05)warns.push('Your swap is over 5% of pool liquidity ('+fmtUsd(liq)+').');
+  if(r.mintAuthority)warns.push('Mint authority ACTIVE — supply can be inflated after you buy.');
+  if(r.freezeAuthority)warns.push('Freeze authority ACTIVE — your tokens could be frozen.');
+  if(r.top10HolderPct>50)warns.push('Top-10 holders own '+r.top10HolderPct.toFixed(1)+'% — dump risk.');
+  el.innerHTML=`<div class="verdict-card" style="margin-top:14px">
+   <div class="token-name">${solAmt} SOL <span class="grad">→ ${fmt(est)} ${esc(r.symbol)}</span></div>
+   <span class="verdict ${rcls}">Swap risk: ${risk}</span>
+   <div class="kpis">
+    <div class="kpi"><span>You pay</span><b>${solAmt} SOL</b></div>
+    <div class="kpi"><span>Value in</span><b>${fmtUsd(usdIn)}</b></div>
+    <div class="kpi"><span>Est. received</span><b>${fmt(est)} ${esc(r.symbol)}</b></div>
+    <div class="kpi"><span>Min received (${slip}% slip)</span><b>${fmt(minRecv)}</b></div>
+    <div class="kpi"><span>Price impact</span><b>${impact.toFixed(2)}%</b></div>
+    <div class="kpi"><span>Pool liquidity</span><b>${fmtUsd(liq)}</b></div>
+    <div class="kpi"><span>Token price</span><b>$${r.priceUsd.toPrecision(4)}</b></div>
+    <div class="kpi"><span>Safety score</span><b>${r.score}/100</b></div>
+   </div>
+   ${warns.length?'<ul class="flags">'+warns.map(w=>'<li>⚠ '+esc(w)+'</li>').join('')+'</ul>':'<ul class="flags"><li class="ok">✓ No size or authority warnings for this simulated swap.</li></ul>'}
+   <div class="src">Estimate from live CoinGecko onchain price and pool liquidity · Data by CoinGecko · Not a quote, not financial advice. Actual received depends on the DEX route and price at signing.</div></div>`;
+ }catch(e){el.innerHTML='<div class="empty" style="margin-top:14px">⚠ '+esc(e.message)+'</div>'}
+ finally{btn.disabled=false}
+}
+document.querySelector('#simForm').onsubmit=e=>{e.preventDefault();simulate()};
+document.querySelectorAll('[data-guide]').forEach(b=>b.onclick=()=>{
+ const q=document.querySelector('#q');
+ if(b.dataset.guide==='paste'){q.value='';q.placeholder='Paste a Solana mint address here';q.focus();q.scrollIntoView({behavior:'smooth',block:'center'});return}
+ if(b.dataset.guide==='simulate'){document.querySelector('#simulator').scrollIntoView({behavior:'smooth',block:'center'});simulate();return}
+ q.value=b.dataset.guide.replace(/^Check /,'');check(b.dataset.guide);
+ document.querySelector('#checker').scrollIntoView({behavior:'smooth',block:'center'});
+});
+document.querySelector('#recheck').onclick=async()=>{
+ if(!watch.length){alertsEl.innerHTML='<div>Watchlist is empty. Check a token, then tap “Add to Watchlist”.</div>';return}
+ alertsEl.innerHTML='<div><span class="typing"><i></i><i></i><i></i></span> Re-checking live CoinGecko data…</div>';
+ const lines=[];
+ for(const w of [...watch]){
+  try{const r=await fetchReport(w.address);const a=diffWatch(w,r);
+   lines.push(`<div class="${a.length?'':'ok'}">${logoIcon()} <b>${esc(r.symbol)}</b> re-check: <b>${r.score}/100</b> · ${esc(r.verdict)}. ${a.length?'⚠ '+esc(a.join('; ')):'No material change.'}</div>`);
+   watch=watch.map(x=>x.address===r.address?r:x);
+  }catch(e){lines.push('<div>'+esc(w.symbol)+': '+esc(e.message)+'</div>')}
+ }
+ saveWatch(); renderWatch(); alertsEl.innerHTML=lines.join('');
+};
+</script></body></html>
