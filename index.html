@@ -126,6 +126,36 @@ footer{text-align:center;color:#8A6F55;font-size:12px;padding:26px 0 4px}
  .cmp-grid{gap:8px}
  form{gap:8px}button.cta{padding:14px 16px}
 }
+
+/* DEX swap-panel layout (beda total dari Guard hero/chat) */
+.dex{display:grid;grid-template-columns:minmax(0,480px) minmax(0,1fr);gap:18px;align-items:start;max-width:1020px;margin:18px auto 0}
+.swap-panel{background:linear-gradient(180deg,rgba(46,26,12,.96),rgba(28,16,7,.97));border:1px solid #5A3517;border-radius:28px;padding:20px;box-shadow:0 30px 70px rgba(0,0,0,.55);position:sticky;top:18px}
+.swap-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.swap-head h1{font-size:22px;margin:0;letter-spacing:-.02em}
+.swap-head .pill{font-size:11px;padding:6px 11px}
+.pay-box,.receive-box{background:rgba(16,8,3,.72);border:1px solid #4A2E15;border-radius:20px;padding:16px;transition:.22s}
+.pay-box:focus-within,.receive-box:focus-within{border-color:#FF7A1A;box-shadow:0 0 0 3px rgba(255,122,26,.22)}
+.box-label{display:flex;justify-content:space-between;font-size:12px;color:#C4A484;text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px}
+.box-row{display:flex;align-items:center;gap:12px}
+.box-row input{flex:1;min-width:0;background:none;border:0;padding:0;font-size:34px;font-weight:850;letter-spacing:-.03em;box-shadow:none!important}
+.box-row input::placeholder{color:#6E5238}
+.token-pill{display:flex;align-items:center;gap:8px;background:#2A180B;border:1px solid #5A3517;border-radius:99px;padding:7px 14px 7px 8px;font-weight:850;font-size:16px;white-space:nowrap}
+.token-pill img{width:28px;height:28px;border-radius:50%}
+.box-sub{margin-top:8px;font-size:13px;color:#C4A484;min-height:18px}
+.swap-arrow{display:flex;justify-content:center;margin:-13px 0;position:relative;z-index:2}
+.swap-arrow span{width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,#FF7A1A,#FFB347);color:#140B06;display:grid;place-items:center;font-size:20px;font-weight:900;border:4px solid #1C1007;box-shadow:0 10px 24px rgba(255,122,26,.4)}
+.receive-input{width:100%;background:none;border:0;padding:0;font-size:20px;font-weight:800;box-shadow:none!important}
+.receive-input::placeholder{color:#6E5238;font-size:17px}
+.chips{grid-template-columns:repeat(4,1fr);margin-top:12px}
+.slip-row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:16px 2px 14px;font-size:13.5px;color:#EAD3BC}
+.slip-row input{width:74px;text-align:right;padding:9px 11px;border-radius:12px;font-size:14px}
+.big-cta{width:100%;padding:17px;font-size:17px;border-radius:18px}
+.swap-note{text-align:center;margin-top:12px}
+.side-panel{min-width:0}
+.side-panel .card{animation:none}
+#result{margin-top:0}
+#simResult .verdict-card{margin-top:16px!important}
+@media(max-width:860px){.dex{grid-template-columns:1fr}.swap-panel{position:static}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
 <div class="wrap">
@@ -137,53 +167,35 @@ footer{text-align:center;color:#8A6F55;font-size:12px;padding:26px 0 4px}
   <div class="pill"><span class="live-dot"></span><b>CoinGecko</b> Onchain · <span class="grad" style="font-weight:700">Solana</span></div>
 </nav>
 
-<section class="hero">
-  <div class="pill"><span class="grad" style="font-weight:700">Your Consumer App Track</span></div>
-  <h1>Simulate the swap<br><span class="grad">before you sign.</span></h1>
-  <p>Enter how much SOL you plan to swap into any token. See what you would receive, the price impact, your minimum after slippage, and the risks — from live CoinGecko onchain data. No wallet connect, nothing to sign.</p>
-  <div class="stats">
-    <div class="stat"><b class="grad">0–100</b><span>Safety score</span></div>
-    <div class="stat"><b class="grad">5 Sec</b><span>To a verdict</span></div>
-    <div class="stat"><b class="grad">SOL → Token</b><span>Swap simulator</span></div>
-    <div class="stat"><b class="grad">Safe size</b><span>Recommendation</span></div>
-  </div>
-</section>
-
-<main>
-<div class="stack">
-<section class="card" id="checker">
-  <h2>Check a Token</h2>
-  <p style="margin:0 0 14px"><small>Paste a mint address, or type any ticker or token name — for example GTA6, BONK or Seeker.</small></p>
-  <form id="f"><input id="q" placeholder="Paste a mint, ticker or name — try GTA6" autocomplete="off" aria-label="Token mint, ticker or name"><button class="cta" id="checkBtn">Check</button></form>
-  <div class="chips" id="chips"></div>
-  <div id="result" aria-live="polite"><div class="empty">Your verdict will appear here.<br>Tap a token above, or paste one a friend sent you.</div></div>
-  <p class="fine">Every number is fetched live when you tap Check and can be traced to its source. If CoinGecko is unreachable from your browser, price/<wbr>liquidity fall back to DexScreener /<wbr> Jupiter and the verdict says so — never mock data labelled live. Not financial advice.</p>
-</section>
-
-<section class="guide" aria-label="How it works">
-  <div class="guide-head"><b>How it works</b><span>Three steps, tap one to try it</span></div>
-  <div class="guide-grid">
-    <button class="guide-item" data-guide="paste"><span class="step grad">Step 1</span><b>Paste the token</b><small>A mint address, ticker or name. <code class="grad">Paste a mint</code></small></button>
-    <button class="guide-item" data-guide="Check GTA6"><span class="step grad">Step 2</span><b>Read the verdict</b><small>Score, red flags in plain words. <code class="grad">Check GTA6</code></small></button>
-    <button class="guide-item" data-guide="simulate"><span class="step grad">Step 3</span><b>Simulate your SOL</b><small>Amount in, tokens out, slippage. <code class="grad">Simulate 1 SOL</code></small></button>
-  </div>
-</section>
-
-<section class="card" id="simulator">
-  <h2>Swap Simulator</h2>
-  <p style="margin:0 0 14px"><small>Check a token above first, then enter your SOL amount. This is an estimate from live pool data, not a quote and not a transaction.</small></p>
-  <form class="cmp-form" id="simForm">
-    <input id="simSol" type="number" min="0" step="any" value="1" aria-label="SOL amount">
-    <span class="vs">SOL →</span>
-    <input id="simSlip" type="number" min="0" max="50" step="any" value="1" aria-label="Slippage percent">
-    <button class="cta" id="simBtn">Simulate</button>
+<main class="dex">
+<section class="swap-panel" id="checker">
+  <div class="swap-head"><h1>Swap <span class="grad">Check</span></h1><span class="pill">Consumer App Track</span></div>
+  <form id="f">
+   <div style="display:block;width:100%">
+    <div class="pay-box">
+      <div class="box-label"><span>You pay</span><span>Solana</span></div>
+      <div class="box-row"><input id="simSol" type="number" min="0" step="any" value="1" aria-label="SOL amount" inputmode="decimal">
+      <span class="token-pill"><img src="https://coin-images.coingecko.com/coins/images/21629/large/solana.jpg?1696520989" alt="">SOL</span></div>
+      <div class="box-sub" id="payUsd">≈ — USD</div>
+    </div>
+    <div class="swap-arrow"><span>↓</span></div>
+    <div class="receive-box">
+      <div class="box-label"><span>You receive</span><span id="receivePrice">pick a token</span></div>
+      <input class="receive-input" id="q" placeholder="Ticker, name or mint — try GTA6" autocomplete="off" aria-label="Token mint, ticker or name">
+      <div class="box-sub" id="receiveAmt">Estimated amount appears after the check</div>
+      <div class="chips" id="chips"></div>
+    </div>
+    <div class="slip-row"><span>Slippage tolerance</span><span><input id="simSlip" type="number" min="0" max="50" step="any" value="1" aria-label="Slippage percent"> %</span></div>
+    <button class="cta big-cta" id="checkBtn">Check &amp; Simulate</button>
+    <p class="fine swap-note">Estimate from live CoinGecko onchain pool data. No wallet connect, nothing to sign, not a quote. Not financial advice.</p>
+   </div>
   </form>
-  <p style="margin:8px 0 0"><small>Second box is your slippage tolerance in %. Default 1%.</small></p>
-  <div id="simResult" aria-live="polite"><div class="empty" style="margin-top:14px">Check GTA6 or BONK above, then tap Simulate to see tokens received, price impact and minimum received.</div></div>
 </section>
-</div>
-
-
+<section class="side-panel">
+  <div id="result" aria-live="polite"><div class="empty" style="padding:38px 20px"><b style="color:#FFF3E6;font-size:17px">Safety verdict</b><br><br>Pick GTA6, BONK or paste a mint on the left.<br>Score, red flags, price impact and safe size land here.</div></div>
+  <div id="simResult" aria-live="polite"></div>
+  <p class="fine">Every number is fetched live when you tap Check &amp; Simulate and can be traced to its source. If CoinGecko is unreachable from your browser, price/<wbr>liquidity fall back to DexScreener /<wbr> Jupiter and the verdict says so — never mock data labelled live.</p>
+</section>
 </main>
 <footer>PreSwap Check · Built for Superteam Earn × CoinGecko Long Tail · Data by CoinGecko · Not financial advice</footer>
 </div>
@@ -191,9 +203,11 @@ footer{text-align:center;color:#8A6F55;font-size:12px;padding:26px 0 4px}
 <script type="module">
 // Cache-bust: Pages serves max-age=600; a stale cached agent.mjs missing new
 // exports kills the whole module. Bump ?v= on every agent.mjs change.
-import { resolveInputLive, fetchReport, fmtUsd } from './src/agent.mjs?v=20261211p';
+import { resolveInputLive, fetchReport, fmtUsd } from './src/agent.mjs?v=20261211r';
 const result=document.querySelector('#result');
 const checkBtn=document.querySelector('#checkBtn');
+let gaugeSeq=0,lastReport=null,solPriceUsd=null;
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LOGOS={
  SOL:'https://coin-images.coingecko.com/coins/images/21629/large/solana.jpg?1696520989',
  BONK:'https://coin-images.coingecko.com/coins/images/28600/large/bonk.jpg?1696527587',
@@ -275,11 +289,66 @@ async function check(text){
  }catch(e){result.innerHTML='<div class="empty">⚠ '+esc(e.message)+'</div>'}
  finally{checkBtn.disabled=false}
 }
-document.querySelector('#simForm').onsubmit=e=>{e.preventDefault();simulate()};
+
+// Chips + main form (restored: these handlers were missing, so Check did nothing)
+const chipsEl=document.querySelector('#chips');
+chipsEl.innerHTML=Object.keys(LOGOS).map(sym=>`<button type="button" class="chip" data-sym="${sym}"><img src="${LOGOS[sym]}" alt="" loading="lazy" onerror="this.remove()">${sym}</button>`).join('');
+chipsEl.querySelectorAll('.chip').forEach(b=>b.onclick=async()=>{document.querySelector('#q').value=b.dataset.sym;await check(b.dataset.sym);simulate();});
+document.querySelector('#f').onsubmit=async e=>{e.preventDefault();const v=document.querySelector('#q').value.trim();if(v){await check(v);simulate();}};
+async function getSolPrice(){
+ if(solPriceUsd)return solPriceUsd;
+ const r=await fetchReport('So11111111111111111111111111111111111111112');
+ solPriceUsd=r.priceUsd; return solPriceUsd;
+}
+const fmtNum=v=>v==null||!isFinite(v)?'n/a':v>=1e6?(v/1e6).toFixed(2)+'M':v>=1e3?(v/1e3).toFixed(2)+'k':v>=1?v.toFixed(2):v.toPrecision(4);
+async function simulate(){
+ const box=document.querySelector('#simResult'), btn=document.querySelector('#checkBtn');
+ if(!lastReport){box.innerHTML='<div class="empty" style="margin-top:14px">Check a token above first — tap BONK or GTA6 — then Simulate.</div>';document.querySelector('#checker').scrollIntoView({behavior:'smooth',block:'center'});return}
+ const sol=Number(document.querySelector('#simSol').value), slip=Math.max(0,Number(document.querySelector('#simSlip').value)||0);
+ if(!(sol>0)){box.innerHTML='<div class="empty" style="margin-top:14px">Enter a SOL amount above 0.</div>';return}
+ btn.disabled=true; loading(box,'Simulating from live pool data…');
+ try{
+  const r=lastReport, solUsd=await getSolPrice();
+  if(!solUsd||!r.priceUsd||!r.liquidityUsd)throw new Error('Live price/liquidity unavailable for this token — re-check it and retry.');
+  const tradeUsd=sol*solUsd, side=r.liquidityUsd/2;
+  const impact=tradeUsd/(side+tradeUsd); // constant-product estimate vs deepest pool
+  const gross=tradeUsd/r.priceUsd, received=gross*(1-impact), minReceived=received*(1-slip/100);
+  const safeUsd=side*0.01/0.99, safeSol=safeUsd/solUsd;
+  const risk=impact>=0.05||r.score<45?'High':impact>=0.01||r.score<75?'Medium':'Low';
+  const warns=[];
+  if(impact>=0.01)warns.push(`Price impact ${(impact*100).toFixed(2)}% — this size moves the pool. Safe size for under 1% impact is about ${safeSol.toFixed(3)} SOL.`);
+  if(r.mintAuthority)warns.push('Mint authority is ACTIVE — supply can be inflated.');
+  if(r.freezeAuthority)warns.push('Freeze authority is ACTIVE — your tokens could be frozen.');
+  if(r.top10HolderPct>50)warns.push(`Top-10 holders own ${r.top10HolderPct.toFixed(1)}% — dump risk.`);
+  const curve=[0.1,0.5,1,5,10,25].map(x=>{const u=x*solUsd,i=u/(side+u);return `<div class="row"><span>${x} SOL</span><span class="bar"><i class="${i>=0.05?'risk':i>=0.01?'warn':''}" data-w="${Math.min(100,i*100*4)}"></i></span><span>${(i*100).toFixed(1)}%</span></div>`}).join('');
+  box.innerHTML=`<div class="verdict-card" style="margin-top:14px">
+   <div class="token-name">${sol} SOL → ${esc(r.symbol)} <span class="verdict ${risk==='Low'?'v-ok':risk==='Medium'?'v-warn':'v-risk'}">Swap risk: ${risk}</span></div>
+   <div class="kpis">
+    <div class="kpi"><span>You receive ≈</span><b>${fmtNum(received)} ${esc(r.symbol)}</b></div>
+    <div class="kpi"><span>Minimum received</span><b>${fmtNum(minReceived)}</b></div>
+    <div class="kpi"><span>Price impact</span><b>${(impact*100).toFixed(2)}%</b></div>
+    <div class="kpi"><span>Pool liquidity</span><b>${fmtUsd(r.liquidityUsd)}</b></div>
+    <div class="kpi"><span>Safety score</span><b>${r.score}/100</b></div>
+    <div class="kpi"><span>Safe size (&lt;1%)</span><b>≈ ${safeSol.toFixed(3)} SOL</b></div>
+    <div class="kpi"><span>SOL price</span><b>${fmtUsd(solUsd)}</b></div>
+    <div class="kpi"><span>Slippage</span><b>${slip}%</b></div>
+   </div>
+   <p class="plain">${sol<=safeSol?'Your size is inside the safe range for this pool.':'Your size is above the safe range for this pool — consider splitting it.'}</p>
+   <h3 style="margin-top:14px">Price impact curve</h3>${curve}
+   ${warns.length?`<ul class="flags">${warns.map(w=>`<li>⚠ ${esc(w)}</li>`).join('')}</ul>`:'<ul class="flags"><li class="ok">✓ No simulator warnings for this size.</li></ul>'}
+   <div class="src">Estimate from live ${esc(r.liveSource)} pool data · Data by CoinGecko · Not a quote, not a transaction, not financial advice.</div></div>`;
+  document.querySelector('#receiveAmt').textContent='≈ '+fmtNum(received)+' '+r.symbol+'  ·  min '+fmtNum(minReceived);document.querySelector('#receivePrice').textContent=r.symbol+' $'+r.priceUsd.toPrecision(4);animateCard(box);
+ }catch(e){box.innerHTML='<div class="empty" style="margin-top:14px">⚠ '+esc(e.message)+'</div>'}
+ finally{btn.disabled=false}
+}
+document.querySelector('#simForm')?.addEventListener('submit',e=>{e.preventDefault();simulate()});
+const payUsdEl=document.querySelector('#payUsd');
+async function refreshPayUsd(){try{const px=await getSolPrice();const amt=Number(document.querySelector('#simSol').value)||0;payUsdEl.textContent='≈ '+fmtUsd(amt*px)+' USD · SOL '+fmtUsd(px);}catch{payUsdEl.textContent='SOL price unavailable — retry Check'}}
+document.querySelector('#simSol').addEventListener('input',refreshPayUsd);refreshPayUsd();
 document.querySelectorAll('[data-guide]').forEach(b=>b.onclick=()=>{
  const q=document.querySelector('#q');
  if(b.dataset.guide==='paste'){q.value='';q.placeholder='Paste a Solana mint address here';q.focus();q.scrollIntoView({behavior:'smooth',block:'center'});return}
- if(b.dataset.guide==='simulate'){document.querySelector('#simulator').scrollIntoView({behavior:'smooth',block:'center'});simulate();return}
+ if(b.dataset.guide==='simulate'){document.querySelector('#simulator').scrollIntoView({behavior:'smooth',block:'center'});(async()=>{if(!lastReport)await check('GTA6');simulate();})();return}
  q.value=b.dataset.guide.replace(/^Check /,'');check(b.dataset.guide);
  document.querySelector('#checker').scrollIntoView({behavior:'smooth',block:'center'});
 });
